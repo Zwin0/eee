@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Tap the Bear ❤️</title>
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial;
+    background-color: #722f37; /* wine red background */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    color: #fff;
+    overflow: hidden;
+  }
+  .wrapper {
+    text-align: center;
+    position: relative;
+  }
+  .bear-img {
+    width: 280px;
+    max-width: 80vw;
+    transition: transform 0.3s ease;
+  }
+  .message {
+    font-size: 1.5rem;
+    margin-top: 10px;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  /* Bounce animation */
+  .bounce {
+    animation: bounce 0.6s ease forwards;
+  }
+  @keyframes bounce {
+    0% { transform: translateY(0); }
+    30% { transform: translateY(-0px); }
+    50% { transform: translateY(0); }
+    70% { transform: translateY(-0px); }
+    100% { transform: translateY(0); }
+  }
+  /* Falling hearts */
+  .heart {
+    position: absolute;
+    top: -20px;
+    font-size: 1.5rem;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite; /* Make animation loop */
+    opacity: 0.8;
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <!-- Bear image container -->
+  <img id="bear" class="bear-img" src="" alt="Bear" />
+  <div class="message" id="message">Tap me ❤️</div>
+</div>
+
+<script>
+  /* --- SETUP --- */
+  const bears = [
+    '1.png', // Place your first bear image in the same folder
+    '2.png', // Place your second bear image
+    '3.png', // Place your third bear image
+    '4.png', // Place your fourth bear image
+    '6.webp'  // Place your final bear image
+  ];
+  
+  let stage = 0;
+  const bearImg = document.getElementById('bear');
+  const messageEl = document.getElementById('message');
+  let heartsInterval = null; // to keep track of hearts spawn interval
+  
+  // Soft pop sound (royalty-free)
+  const popSound = new Audio("pop1.mp3");
+  
+  bearImg.src = bears[stage];
+  bearImg.style.transform = 'scale(1)'; // initial scale
+  
+  document.body.addEventListener('click', () => {
+    popSound.currentTime = 0;
+    popSound.play();
+    
+    if(stage < bears.length - 1){
+      stage++;
+      bearImg.src = bears[stage];
+
+      // scale grows with each stage
+      const scale = 1 + stage * 0.1;
+      bearImg.style.transform = `scale(${scale})`;
+
+      if(stage === bears.length - 1){
+        // Final stage reached
+        bearImg.classList.add('bounce');
+        messageEl.textContent = "Happy 6 months ❤️";
+        messageEl.style.opacity = 1;
+        startHeartsLoop(20);
+      } else {
+        messageEl.textContent = 'Keep tapping ❤️';
+      }
+    }
+  });
+  
+  /* Start looping hearts */
+  function startHeartsLoop(count) {
+    if(heartsInterval) return; // already running
+    
+    // spawn hearts repeatedly
+    heartsInterval = setInterval(() => {
+      dropHearts(count);
+    }, 3000); // every 3 seconds
+    
+    // drop hearts immediately too
+    dropHearts(count);
+  }
+  
+  /* Drop hearts animation */
+  function dropHearts(count) {
+    for (let i = 0; i < count; i++) {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.textContent = '❤️';
+      heart.style.left = Math.random() * 100 + 'vw';
+      // Random animation duration 2-4 seconds for variety
+      heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      document.body.appendChild(heart);
+      // Remove after animation duration to keep DOM clean
+      setTimeout(() => heart.remove(), 4000);
+    }
+  }
+</script>
+</body>
+</html>
